@@ -1,126 +1,47 @@
 {% load static %}<!doctype html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#0a1f3c">
-<title>{{ org_name }} | Organisation Management System</title>
-<meta name="description" content="Run departments, units, approvals, reports and statistics from one secure, auditable workspace.">
+<meta name="theme-color" content="#0b1f33">
+<title>{{ org_name }} – Organisation Management System</title>
+<meta name="description" content="Run departments, units, approvals, reports and statistics from one secure workspace.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Source+Serif+4:opsz,wght@8..60,500;8..60,600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="{% static 'css/app.css' %}"></head>
 <body style="background:#fff">
-<a class="skip" href="#main">Skip to content</a>
-<div class="util"><div class="wrap"><span>Secure workspace for authorised staff</span><span>Role-based access &middot; Full audit trail</span></div></div>
 <header class="lhead"><div class="wrap lnav"><a class="brand" href="{% url 'landing' %}"><img src="{% static 'img/logo.jpg' %}" alt=""><span>{{ org_name }}</span></a>
-<nav aria-label="Main"><a href="#about">About</a><a href="#structure">Structure</a><a href="#workflow">Workflow</a><a href="#standards">Standards</a><a href="#roles">Roles</a><a href="#faq">FAQ</a></nav>
-<a class="btn" href="{% url 'login' %}">Sign in</a></div></header>
+<nav aria-label="Main"><a href="#structure">Structure</a><a href="#workflow">Workflow</a><a href="#reporting">Standards</a><a href="#roles">Roles</a></nav><a class="btn" href="{% url 'login' %}">Sign in</a></div></header>
+<main>
+<section class="hero"><div class="wrap"><span class="eyebrow">Organisation Management System</span><h1>One system for your whole organisation.</h1>
+<p class="lead">Departments, units and people in a clear chain of command, with work requests routed from unit to unit, finalised, exported, and reported upwards with live statistics.</p>
+<div class="actions"><a class="btn big" href="{% url 'login' %}">Sign in to your workspace</a><a class="btn big ghost" href="#structure">See how it works</a></div>
+<div class="hier" id="structure"><div class="lv l1"><b>Super Administrator</b><span>Creates departments and appoints Heads of Department</span></div><div class="arrow"></div>
+<div class="lv l2"><b>Departments</b><span>ICT · Legal · Human Resources · Administration · Finance · Logistics · Procurement</span></div><div class="arrow"></div>
+<div class="lv l3"><b>Units</b><span>Created by each Head of Department, led by a Unit Head</span></div><div class="arrow"></div>
+<div class="lv l4"><b>Employees</b><span>Hired by HR, placed into units by the Head of Department</span></div></div>
+<div class="kpis"><div><b>7</b><span>Departments</span></div><div><b>37</b><span>Units</span></div><div><b>117</b><span>Sub-units</span></div><div><b>100%</b><span>Audited actions</span></div></div></div></section>
 
-<main id="main">
-<!-- Hero slider. Put photos in static/img/slides/ (slide1.jpg ... slide4.jpg, about 1920x1080). Without photos the gradients show. -->
-<section class="slider" aria-roledescription="carousel" aria-label="Highlights">
-<div class="slides">
-<div class="slide on" style="--img:url('{% static 'img/slides/slide1.jpg' %}');--g:linear-gradient(120deg,#0a1f3c,#18457c)"><div class="wrap">
-<span class="tag">One system for the whole organisation</span><h1>Clear structure. Accountable work.</h1>
-<p>Departments, units and people in one chain of command, with every request routed, approved and recorded from start to finish.</p>
-<div class="actions"><a class="btn gold big" href="{% url 'login' %}">Sign in to your workspace</a><a class="btn ghost big" href="#structure">See how it is organised</a></div></div></div>
-<div class="slide" style="--img:url('{% static 'img/slides/slide2.jpg' %}');--g:linear-gradient(120deg,#0b3b3a,#0f766e)"><div class="wrap">
-<span class="tag">Workflow</span><h2>Work moves from unit to unit, with nothing lost.</h2>
-<p>A unit raises a request, the treating unit is notified, and the final unit completes it. Every step has an owner and a timestamp.</p>
-<div class="actions"><a class="btn gold big" href="#workflow">Follow a request</a></div></div></div>
-<div class="slide" style="--img:url('{% static 'img/slides/slide3.jpg' %}');--g:linear-gradient(120deg,#1b2a52,#3b4fa0)"><div class="wrap">
-<span class="tag">Reporting</span><h2>Live statistics from every unit to the top.</h2>
-<p>Unit performance rolls up to each department and then to the Super Administrator, with monthly reports and figures attached.</p>
-<div class="actions"><a class="btn gold big" href="#standards">View our standards</a></div></div></div>
-<div class="slide" style="--img:url('{% static 'img/slides/slide4.jpg' %}');--g:linear-gradient(120deg,#3a2a0a,#8a6416)"><div class="wrap">
-<span class="tag">People</span><h2>HR controls employment. Heads of Department build the teams.</h2>
-<p>HR hires, issues work IDs and secure first logins, and handles exits. Heads of Department place staff into units.</p>
-<div class="actions"><a class="btn gold big" href="#roles">See who does what</a></div></div></div>
-</div>
-<div class="sctl"><div class="wrap"><div class="dots" role="tablist" aria-label="Choose slide"></div>
-<button class="sbtn" type="button" data-dir="-1" aria-label="Previous slide"><svg class="i" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
-<button class="sbtn" type="button" data-dir="1" aria-label="Next slide"><svg class="i" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
-<button class="sbtn" type="button" id="sp" aria-label="Pause slideshow"><svg class="i" viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></svg></button></div></div>
-</section>
+<section class="lsec alt" id="workflow"><div class="wrap"><h2>Work moves unit to unit</h2><p class="lead">A unit raises a request, the treating unit is notified, treats it and forwards it; the final unit completes it.</p>
+<div class="flowrow"><div class="nd">Requesting unit<small>raises the request</small></div><span class="ar">&rarr;</span><div class="nd">Treating unit<small>notified, treats it</small></div><span class="ar">&rarr;</span><div class="nd">Next unit<small>reviews / processes</small></div><span class="ar">&rarr;</span><div class="nd">Final unit<small>finalises the job</small></div><span class="ar">&rarr;</span><div class="nd">Print or download<small>PDF · Word · Excel · Image</small></div></div></div></section>
 
-<section class="trust" aria-label="At a glance"><div class="wrap">
-<div><b>7</b><span>Departments</span></div><div><b>37</b><span>Units</span></div><div><b>117</b><span>Sub-units</span></div><div><b>100%</b><span>Actions audited</span></div></div></section>
-
-<section class="lsec" id="about"><div class="wrap split">
-<div><div class="sh"><h2>Built so that everyone knows who decides, who does, and who checks.</h2>
-<p>{{ org_name }} replaces scattered files, chat threads and email chains with one controlled workspace. Authority is defined, work is traceable, and leaders see real figures instead of guesses.</p></div>
-<ul class="ticks"><li>One source of truth for departments, units and staff</li><li>Requests routed automatically to the unit that must treat them</li><li>Approvals, comments and changes recorded with who and when</li><li>Reports and statistics that update as work is completed</li></ul></div>
-<div class="photo" role="img" aria-label="Team reviewing an organisation chart" style="--img:url('{% static 'img/about.jpg' %}');--g:linear-gradient(135deg,#10305a,#0f766e)">
-<svg viewBox="0 0 200 150" fill="none" stroke="#fff" stroke-width="1.2"><rect x="80" y="14" width="40" height="18" rx="3"/><path d="M100 32v14M40 46h120M40 46v14M100 46v14M160 46v14"/><rect x="20" y="60" width="40" height="18" rx="3"/><rect x="80" y="60" width="40" height="18" rx="3"/><rect x="140" y="60" width="40" height="18" rx="3"/><path d="M40 78v14M100 78v14M160 78v14"/><rect x="26" y="92" width="28" height="14" rx="3"/><rect x="86" y="92" width="28" height="14" rx="3"/><rect x="146" y="92" width="28" height="14" rx="3"/></svg></div>
-</div></section>
-
-
-<section class="lsec alt" id="structure"><div class="wrap split">
-<div class="hier"><div class="lv l1"><b>Super Administrator</b><span>Creates departments and appoints Heads of Department</span></div><div class="arrow"></div>
-<div class="lv l2"><b>Departments</b><span>ICT, Legal, Human Resources, Administration, Finance, Logistics, Procurement</span></div><div class="arrow"></div>
-<div class="lv l3"><b>Units</b><span>Created by each Head of Department and led by a Unit Head</span></div><div class="arrow"></div>
-<div class="lv l4"><b>Employees</b><span>Hired by HR and placed into units by the Head of Department</span></div></div>
-<div class="sh" style="margin:0"><h2>A chain of command you can see.</h2>
-<p>Every person sits in one unit, every unit in one department. The live organisation chart shows heads, headcount and sub-units, so responsibility is never in doubt.</p>
-<ul class="ticks"><li>Clear reporting lines from employee to Super Administrator</li><li>Heads appointed and notified automatically</li><li>Changes in structure take effect everywhere at once</li></ul></div>
-</div></section>
-
-<section class="lsec" id="workflow"><div class="wrap"><div class="sh"><h2>How a request travels.</h2>
-<p>Each stage has a named owner. If a request stalls, the system shows exactly where.</p></div>
-<div class="flowrow"><div class="nd">Requesting unit<small>Raises the request with the details needed</small></div><div class="nd">Treating unit<small>Is notified and begins work</small></div><div class="nd">Next unit<small>Reviews and processes</small></div><div class="nd">Final unit<small>Completes and closes the job</small></div><div class="nd">Print or download<small>PDF, Word, Excel or image</small></div></div></div></section>
-
-<section class="lsec alt" id="standards"><div class="wrap"><div class="sh"><h2>Designed around recognised good practice.</h2>
-<p>The controls below are built into how the system works. They align with the principles of widely used international frameworks for governance and information security.</p></div>
+<section class="lsec" id="reporting"><div class="wrap"><h2>Built for international standards</h2><p class="lead">Segregation of duties, role-based access, audit trail and escalation are part of the design.</p>
 <div class="fgrid">
-<article><svg viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/></svg><h3>Secure by default</h3><p>Hashed passwords, forced change at first sign-in, rate limiting and CSRF protection on every form.</p></article>
-<article><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6M17 8h5M17 12h5"/></svg><h3>Segregation of duties</h3><p>Those who raise, approve and finalise work are different people, which reduces error and fraud risk.</p></article>
-<article><svg viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6zM14 3v5h5M9 13h7M9 17h7"/></svg><h3>Complete audit trail</h3><p>Every action is recorded with the person, the time and the change, ready for review.</p></article>
-<article><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="5" rx="1"/><rect x="3" y="16" width="6" height="5" rx="1"/><rect x="15" y="16" width="6" height="5" rx="1"/><path d="M12 8v4M6 16v-4h12v4"/></svg><h3>Role-based access</h3><p>People see only what their role requires. Nothing more is exposed.</p></article>
-<article><svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-8M22 20H2"/></svg><h3>Measured performance</h3><p>Statistics at unit, department and organisation level, with monthly reports sent upwards.</p></article>
-<article><svg viewBox="0 0 24 24"><path d="M4 4h16v16H4zM8 9h8M8 13h8M8 17h5"/></svg><h3>Documented procedures</h3><p>Department standards and operating procedures sit beside the work they govern.</p></article></div>
-<div class="std" style="margin-top:2.4rem"><div><b>Confidentiality</b><span>Access limited to need</span></div><div><b>Integrity</b><span>Changes always traceable</span></div><div><b>Availability</b><span>Work reachable on any device</span></div><div><b>Accountability</b><span>Every action has an owner</span></div></div></div></section>
+<article><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="5" rx="1"/><rect x="3" y="16" width="6" height="5" rx="1"/><rect x="15" y="16" width="6" height="5" rx="1"/><path d="M12 8v4M6 16v-4h12v4"/></svg><h3>Live organisation chart</h3><p>Departments, units and sub-units with their heads and headcount, always current.</p></article>
+<article><svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-8M22 20H2"/></svg><h3>Statistics at every level</h3><p>Unit performance rolls up to the department and then to the Super Administrator.</p></article>
+<article><svg viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6zM14 3v5h5M9 13h7M9 17h7"/></svg><h3>Monthly reports</h3><p>Unit heads report to their HOD, who reports to the Super Administrator, with figures attached.</p></article>
+<article><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6"/></svg><h3>HR-controlled employment</h3><p>HR hires, generates work IDs and logins, and handles exits. HODs place staff into units.</p></article>
+<article><svg viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/></svg><h3>Secure by default</h3><p>Hashed passwords, forced first-login change, rate limiting, CSRF protection and a full audit trail.</p></article>
+<article><svg viewBox="0 0 24 24"><path d="M4 4h16v16H4zM8 9h8M8 13h8M8 17h5"/></svg><h3>Standards built in</h3><p>Department standards and operating procedures sit beside the work.</p></article></div></div></section>
 
-<section class="lsec" id="roles"><div class="wrap"><div class="sh"><h2>Who does what.</h2><p>Every role sees exactly what it needs.</p></div>
-<div class="fgrid">
-<article><h3>Super Administrator</h3><p>Creates departments, appoints Heads of Department and sees every statistic and report.</p></article>
-<article><h3>Human Resources</h3><p>Owns employment: hiring, records, work IDs, first-login codes and offboarding.</p></article>
-<article><h3>Head of Department</h3><p>Creates units, places employees in them, appoints unit heads and reports upwards.</p></article>
-<article><h3>Unit Head</h3><p>Runs the unit's tasks to standard and reports monthly to the Head of Department.</p></article>
+<section class="lsec alt" id="roles"><div class="wrap"><h2>Who does what</h2><p class="lead">Every role sees exactly what it needs, nothing more.</p>
+<div class="fgrid"><article><h3>Super Administrator</h3><p>Creates departments, appoints Heads of Department, sees every statistic and report.</p></article>
+<article><h3>Human Resources</h3><p>Fully in charge of employment: hiring, records, login codes, offboarding.</p></article>
+<article><h3>Head of Department</h3><p>Creates units, places employees in them, appoints unit heads, reports upwards.</p></article>
+<article><h3>Unit Head</h3><p>Runs the unit's tasks to standard and reports monthly to the HOD.</p></article>
 <article><h3>Staff</h3><p>Raise requests and treat the tasks that reach their unit.</p></article>
-<article><h3>Everyone</h3><p>Receives notifications and can view the organisation chart and standards.</p></article></div></div></section>
+<article><h3>Everyone</h3><p>Gets notifications, sees the organisation chart and standards.</p></article></div></div></section>
 
-<section class="lsec alt"><div class="wrap"><div class="quote"><p>When every request has an owner and every decision leaves a record, leadership can spend time on direction instead of chasing updates.</p><small>The principle behind {{ org_name }}</small></div></div></section>
-
-<section class="lsec" id="faq"><div class="wrap" style="max-width:820px"><div class="sh"><h2>Common questions.</h2></div><div class="faq">
-<details><summary>How do I get an account?</summary><p>HR creates your employee record and sends your work ID, login e-mail and a temporary password to your personal e-mail address.</p></details>
-<details><summary>What happens at first sign-in?</summary><p>You must replace the temporary password before you can continue. No one at the company will ever ask you for your password.</p></details>
-<details><summary>Who can see my work?</summary><p>Only the people your role and unit allow. Every view and change is recorded in the audit trail.</p></details>
-<details><summary>Can I use it on my phone?</summary><p>Yes. The workspace adapts to phones, tablets and desktops, and any record can be printed or downloaded.</p></details>
-</div></div></section>
-
-<section class="lsec alt"><div class="wrap"><div class="cta" style="--img:url('{% static 'img/slides/slide1.jpg' %}')"><h2>Ready to get to work?</h2><p>Sign in with the work e-mail HR created for you.</p><a class="btn gold big" href="{% url 'login' %}">Sign in</a></div></div></section>
+<section class="lsec"><div class="wrap"><div class="cta"><h2>Ready to get to work?</h2><p>Sign in with the work email HR created for you.</p><a class="btn big" href="{% url 'login' %}">Sign in</a></div></div></section>
 </main>
-
-<footer class="lfoot"><div class="wrap"><div class="cols">
-<div><h3>{{ org_name }}</h3><p>A secure workspace for departments, units, approvals and reporting.</p></div>
-<div><h3>Explore</h3><a href="#structure">Structure</a><a href="#workflow">Workflow</a><a href="#standards">Standards</a></div>
-<div><h3>Access</h3><a href="{% url 'login' %}">Sign in</a><a href="#faq">Help and FAQ</a></div></div>
-<div class="copy"><span>&copy; {% now "Y" %} {{ org_name }}. All rights reserved.</span><span>Authorised use only. Activity is logged.</span></div></div></footer>
-
-<script>
-(function(){
-  var s=document.querySelector('.slider'),sl=[].slice.call(s.querySelectorAll('.slide')),dots=s.querySelector('.dots'),
-      sp=document.getElementById('sp'),i=0,t,dur=6000,paused=window.matchMedia('(prefers-reduced-motion:reduce)').matches;
-  s.style.setProperty('--dur',dur+'ms');
-  sl.forEach(function(_,n){var b=document.createElement('button');b.type='button';b.setAttribute('role','tab');b.setAttribute('aria-label','Slide '+(n+1));b.onclick=function(){go(n)};dots.appendChild(b)});
-  function go(n){i=(n+sl.length)%sl.length;sl.forEach(function(e,k){e.classList.toggle('on',k===i);e.setAttribute('aria-hidden',k!==i)});
-    [].forEach.call(dots.children,function(b,k){b.classList.remove('on');b.setAttribute('aria-selected',k===i);if(k===i){void b.offsetWidth;b.classList.add('on')}});
-    clearTimeout(t);if(!paused)t=setTimeout(function(){go(i+1)},dur)}
-  s.querySelectorAll('[data-dir]').forEach(function(b){b.onclick=function(){go(i+ +b.dataset.dir)}});
-  sp.onclick=function(){paused=!paused;s.classList.toggle('paused',paused);sp.setAttribute('aria-label',paused?'Play slideshow':'Pause slideshow');paused?clearTimeout(t):go(i)};
-  s.addEventListener('keydown',function(e){if(e.key==='ArrowRight')go(i+1);if(e.key==='ArrowLeft')go(i-1)});
-  var x=0;s.addEventListener('touchstart',function(e){x=e.touches[0].clientX},{passive:true});
-  s.addEventListener('touchend',function(e){var d=e.changedTouches[0].clientX-x;if(Math.abs(d)>50)go(i+(d<0?1:-1))});
-  go(0);
-})();
-</script>
+<footer class="lfoot"><div class="wrap"><span>© {% now "Y" %} {{ org_name }}. All rights reserved.</span><a href="{% url 'login' %}">Sign in</a></div></footer>
 <script src="{% static 'js/app.js' %}" defer></script>
 </body></html>
