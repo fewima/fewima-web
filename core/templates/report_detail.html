@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block title %}Report{% endblock %}
+{% block content %}
+<header class="head"><div><h1>{{ r.scope_name }}: {{ r.period }}</h1><p>{{ r.level|capfirst }} report by {{ r.submitted_by_name }} · {{ r.submitted_at|slice:":16" }}</p></div><span class="badge lg {% if r.status == 'Acknowledged' %}b-ok{% else %}b-run{% endif %}">{{ r.status }}</span></header>
+<section class="stats"><div class="stat"><b>{{ r.stats.originated }}</b><span>raised</span></div><div class="stat"><b>{{ r.stats.received }}</b><span>received</span></div><div class="stat"><b>{{ r.stats.completed }}</b><span>completed</span></div><div class="stat"><b>{{ r.stats.pending }}</b><span>pending</span></div><div class="stat"><b>{{ r.stats.overdue }}</b><span>overdue</span></div><div class="stat"><b>{{ r.stats.avg_hours|default_if_none:"-" }}</b><span>avg hours/step</span></div></section>
+<div class="card"><h2>Summary of work done</h2><p class="pre">{{ r.summary }}</p>
+{% if r.challenges %}<h2 style="margin-top:1rem">Challenges / risks</h2><p class="pre">{{ r.challenges }}</p>{% endif %}
+{% if r.plans %}<h2 style="margin-top:1rem">Plans for next period</h2><p class="pre">{{ r.plans }}</p>{% endif %}</div>
+{% if r.status == "Acknowledged" %}<div class="note">Acknowledged by {{ r.ack_by }} on {{ r.ack_at|slice:":16" }}. {{ r.ack_note }}</div>{% endif %}
+{% if can_ack %}<div class="card formcard"><form method="post" action="{% url 'report_ack' r.id %}">{% csrf_token %}<div class="field"><label for="note">Feedback (optional)</label><textarea id="note" name="note" rows="2"></textarea></div><button class="btn">Acknowledge report</button></form></div>{% endif %}
+<a class="btn ghost no-print" href="{% url 'reports' %}">&larr; Back to reports</a>
+{% endblock %}

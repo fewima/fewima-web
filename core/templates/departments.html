@@ -1,11 +1,10 @@
-{% extends "base.html" %}{% block title %}Departments{% endblock %}
+{% extends "base.html" %}
+{% block title %}Departments{% endblock %}
 {% block content %}
-<header class="head"><div><h1>Departments</h1><p>{{ rows|length }} in the company</p></div>
-{% if request.session.role == "admin" %}<a class="btn" href="{% url 'department_add' %}">Add department</a>{% endif %}</header>
-<div class="cards">{% for d in rows %}
-  <div class="card dept"><h2>{{ d.name }}</h2><p>{{ d.description|default:"No description yet." }}</p>
-    <dl><div><dt>Head</dt><dd>{{ d.head|default:"Not assigned" }}</dd></div><div><dt>People</dt><dd>{{ d.count }}</dd></div></dl>
-    {% if request.session.role == "admin" %}<div class="actions"><a class="link" href="{% url 'department_edit' d.id %}">Edit</a>
-      <form method="post" class="inline" action="{% url 'department_delete' d.id %}" onsubmit="return confirm('Delete this department?')">{% csrf_token %}<button class="link danger">Delete</button></form></div>{% endif %}
-  </div>{% empty %}<p class="empty">No departments yet.</p>{% endfor %}</div>
+<header class="head"><div><h1>Departments &amp; units</h1><p>Created by the Super Administrator. Each Head of Department creates the units.</p></div>
+{% if is_sa %}<div class="actions"><form method="post" action="{% url 'load_standard' %}" class="inline">{% csrf_token %}<button class="btn ghost">Load FEWIMA standard structure</button></form><a class="btn" href="{% url 'department_add' %}"><svg class="i"><use href="#i-plus"/></svg>Department</a></div>{% endif %}</header>
+<div class="card scroll"><table class="t stack"><thead><tr><th>Department</th><th>Code</th><th>Head</th><th class="n">Units</th><th class="n">Staff</th><th></th></tr></thead><tbody>
+{% for d in rows %}<tr><td data-label="Department"><a href="{% url 'department_detail' d.code %}"><b>{{ d.name }}</b></a><small>{{ d.description|truncatechars:90 }}</small></td><td data-label="Code"><code>{{ d.code }}</code></td><td data-label="Head">{{ d.head_name|default:"Not appointed" }}</td><td class="n" data-label="Units">{{ d.units }}</td><td class="n" data-label="Staff">{{ d.staff }}</td>
+<td class="act">{% if is_sa %}<a class="btn sm ghost" href="{% url 'department_edit' d.id %}">Edit</a>{% endif %}</td></tr>
+{% empty %}<tr><td colspan="6" class="empty">No departments yet.{% if is_sa %} Create one or load the standard structure.{% endif %}</td></tr>{% endfor %}</tbody></table></div>
 {% endblock %}

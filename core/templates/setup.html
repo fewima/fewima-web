@@ -1,0 +1,10 @@
+{% extends "auth_base.html" %}
+{% block title %}First-time setup{% endblock %}
+{% block content %}
+<h1>Set up your organisation</h1><p class="sub">Create the Super Administrator. This account creates departments and appoints their heads.</p>
+<form method="post" novalidate>{% csrf_token %}
+  {% for f in form %}<div class="field {% if f.errors %}bad{% endif %}"><label for="{{ f.id_for_label }}">{{ f.label }}</label>
+    {% if f.name == "password" or f.name == "confirm" %}<div class="pw">{{ f }}<button type="button" data-toggle="{{ f.id_for_label }}">Show</button></div>{% else %}{{ f }}{% endif %}
+    {% if f.help_text %}<small class="help">{{ f.help_text }}</small>{% endif %}{% for e in f.errors %}<small class="err">{{ e }}</small>{% endfor %}</div>{% endfor %}
+  <button class="btn wide">Create Super Administrator</button></form>
+{% endblock %}

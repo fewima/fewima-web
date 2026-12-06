@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block title %}New request{% endblock %}
+{% block content %}
+<header class="head"><div><h1>New work request</h1><p>From <b>{{ origin.unit_name }}</b>. Pick the units that will handle it, in order. The last one finalises it.</p></div></header>
+<div class="card formcard"><form method="post" novalidate>{% csrf_token %}
+ {% for e in form.non_field_errors %}<div class="flash error"><span>{{ e }}</span></div>{% endfor %}
+ {% for f in form %}{% if f.name == "route_1" %}<h2 class="sec-title">Route</h2><p class="mute">Choosing a request type fills in the usual route. You can change it.</p>{% endif %}
+ <div class="field {% if f.errors %}bad{% endif %}"><label for="{{ f.id_for_label }}">{{ f.label }}</label>{{ f }}{% if f.help_text %}<small class="help">{{ f.help_text }}</small>{% endif %}{% for e in f.errors %}<small class="err">{{ e }}</small>{% endfor %}</div>{% endfor %}
+ <div class="actions"><button class="btn">Send request</button><a class="btn ghost" href="{% url 'requests' %}">Cancel</a></div></form></div>
+{{ presets|json_script:"presets" }}
+{% endblock %}

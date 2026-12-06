@@ -1,0 +1,7 @@
+{% extends "base.html" %}
+{% block title %}Standards{% endblock %}
+{% block content %}
+<header class="head"><div><h1>Professional standards</h1><p>Organisation-wide standards, then the standards each department follows.</p></div></header>
+<div class="card scroll"><h2>All departments</h2><table class="t kv stack"><tbody>{% for a, t in global_standards %}<tr><td class="noh"><b>{{ a }}</b></td><td class="noh">{{ t }}</td></tr>{% endfor %}</tbody></table></div>
+{% for d in deps %}<div class="card scroll"><h2>{{ d.name }}</h2><table class="t kv stack"><tbody>{% for a, t in d.items %}<tr><td class="noh"><b>{{ a }}</b></td><td class="noh">{{ t }}</td></tr>{% endfor %}</tbody></table></div>{% endfor %}
+{% endblock %}

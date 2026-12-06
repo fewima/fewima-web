@@ -6,3 +6,7 @@ gunicorn
 whitenoise
 django-csp
 argon2-cffi
+openpyxl>=3.1
+python-docx>=1.1
+reportlab>=4.0
+Pillow>=10.0

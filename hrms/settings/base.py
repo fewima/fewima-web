@@ -44,3 +44,11 @@ STATIC_URL = "static/"
 STATIC_ROOT = BASE_DIR / "staticfiles"
 USE_TZ = False
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
+
+# ---- Fewima organisation system ----
+COLLECTION_PREFIX = os.environ.get("COLLECTION_PREFIX", "fw_")      # keeps new collections apart from the old HR app's
+COMPANY_NAME = os.environ.get("COMPANY_NAME", "Fewima Consulting")  # used in e-mails
+ORG_NAME = COMPANY_NAME                                             # shown before first-time setup
+ORG_EMAIL_DOMAIN = os.environ.get("ORG_EMAIL_DOMAIN", "fewima.com") # generated work e-mails: first.last@domain
+_site = os.environ.get("SITE_URL") or os.environ.get("BASEURL", "localhost:8000")
+SITE_URL = _site if _site.startswith("http") else f"https://{_site}"

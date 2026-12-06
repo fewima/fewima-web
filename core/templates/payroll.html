@@ -1,27 +1,17 @@
-{% extends "base.html" %}{% block title %}Payroll{% endblock %}
+{% extends "base.html" %}
+{% block title %}Payroll{% endblock %}
 {% block content %}
-<header class="head"><div><h1>Payroll</h1><p>{{ month }} · {% if final %}Final{% elif rows %}Draft{% else %}Not generated yet{% endif %}</p></div>
-<form method="get" class="inline"><input type="month" name="month" value="{{ month }}" onchange="this.form.submit()" aria-label="Month"></form></header>
-<div class="row">
-  {% if not final %}<form method="post" class="inline" action="{% url 'payroll_run' %}">{% csrf_token %}<input type="hidden" name="month" value="{{ month }}">
-    <button class="btn">{% if rows %}Recalculate{% else %}Generate payroll{% endif %}</button></form>{% endif %}
-  {% if rows and not final and is_admin %}<form method="post" class="inline" action="{% url 'payroll_finalize' %}" onsubmit="return confirm('Finalise {{ month }}? Payslips become visible to employees and can no longer be recalculated.')">{% csrf_token %}
-    <input type="hidden" name="month" value="{{ month }}"><button class="btn ghost">Finalise</button></form>{% endif %}
-  {% if rows %}<a class="btn ghost" href="{% url 'payroll_export' %}?month={{ month }}">Download Excel</a>
-    <a class="btn ghost" href="{% url 'invoice' month %}">Invoice</a>{% endif %}
-</div>
-<div class="card flush table-wrap"><table>
-<thead><tr><th>Employee</th><th class="r">Basic</th><th class="r">Unpaid leave</th><th class="r">Travel</th><th class="r">Gross</th><th class="r">Pension</th><th class="r">Tax</th><th class="r">Net</th><th></th></tr></thead>
-<tbody>{% for r in rows %}<tr>
-  <td><b>{{ r.name }}</b><small>{{ r.work_id }} · {{ r.department }}</small></td>
-  <td class="r">{{ currency }}{{ r.basic|floatformat:"2g" }}</td><td class="r">{{ currency }}{{ r.unpaid_deduction|floatformat:"2g" }}</td>
-  <td class="r">{{ currency }}{{ r.pta|floatformat:"2g" }}</td><td class="r">{{ currency }}{{ r.gross|floatformat:"2g" }}</td>
-  <td class="r">{{ currency }}{{ r.pension|floatformat:"2g" }}</td><td class="r">{{ currency }}{{ r.tax|floatformat:"2g" }}</td>
-  <td class="r"><b>{{ currency }}{{ r.net|floatformat:"2g" }}</b></td><td class="r"><a class="link" href="{% url 'payslip' r.id %}">Payslip</a></td>
-</tr>{% empty %}<tr><td colspan="9" class="empty">No payroll for {{ month }}.</td></tr>{% endfor %}</tbody>
-{% if rows %}<tfoot><tr><td><b>Total</b></td><td class="r">{{ currency }}{{ totals.basic|floatformat:"2g" }}</td><td class="r">{{ currency }}{{ totals.unpaid_deduction|floatformat:"2g" }}</td>
-  <td class="r">{{ currency }}{{ totals.pta|floatformat:"2g" }}</td><td class="r">{{ currency }}{{ totals.gross|floatformat:"2g" }}</td>
-  <td class="r">{{ currency }}{{ totals.pension|floatformat:"2g" }}</td><td class="r">{{ currency }}{{ totals.tax|floatformat:"2g" }}</td>
-  <td class="r"><b>{{ currency }}{{ totals.net|floatformat:"2g" }}</b></td><td></td></tr></tfoot>{% endif %}
-</table></div>
+<header class="head"><div><h1>Payroll</h1><p>The Payroll unit generates a draft; the Finance head finalises it. Payslips then appear for employees.</p></div>
+<form method="get" class="inline-form"><input type="month" name="month" value="{{ month }}" aria-label="Month" style="max-width:190px"><button class="btn ghost">Show</button></form></header>
+<div class="card"><div class="actions">
+{% if not final %}<form method="post" action="{% url 'payroll_run' %}" class="inline">{% csrf_token %}<input type="hidden" name="month" value="{{ month }}"><button class="btn">{% if rows %}Regenerate draft{% else %}Generate payroll{% endif %}</button></form>{% endif %}
+{% if drafts and can_approve %}<form method="post" action="{% url 'payroll_finalize' %}" class="inline" data-confirm="Finalise payroll? Payslips become visible to employees.">{% csrf_token %}<input type="hidden" name="month" value="{{ month }}"><button class="btn">Finalise payroll</button></form>{% endif %}
+{% if rows %}<a class="btn ghost" href="{% url 'payroll_export' %}?month={{ month }}">Export Excel</a>{% endif %}
+{% if final %}<span class="badge lg b-ok">Finalised</span>{% elif rows %}<span class="badge lg b-warn">Draft</span>{% endif %}</div>
+<small class="help">Basic is the employee's monthly salary. Pension and tax rates are set under Settings. Add allowances or deductions to a draft line with Adjust.</small></div>
+{% if totals %}<section class="stats">{% for t in totals %}<div class="stat"><b>{{ t.currency }} {{ t.net|floatformat:"0g" }}</b><span>net pay · {{ t.n }} employee{{ t.n|pluralize }} · gross {{ t.gross|floatformat:"0g" }}</span></div>{% endfor %}</section>{% endif %}
+<div class="card scroll"><table class="t stack"><thead><tr><th>Employee</th><th>Dept</th><th class="n">Basic</th><th class="n">Allowance</th><th class="n">Gross</th><th class="n">Pension</th><th class="n">Tax</th><th class="n">Other ded.</th><th class="n">Net</th><th>Status</th><th></th></tr></thead><tbody>
+{% for r in rows %}<tr><td data-label="Employee"><a href="{% url 'payslip' r.id %}">{{ r.name }}</a><small>{{ r.work_id }}</small></td><td data-label="Dept">{{ r.department }}</td><td class="n" data-label="Basic">{{ r.basic|floatformat:"2g" }}</td><td class="n" data-label="Allowance">{{ r.allowance|floatformat:"2g" }}</td><td class="n" data-label="Gross">{{ r.gross|floatformat:"2g" }}</td><td class="n" data-label="Pension">{{ r.pension|floatformat:"2g" }}</td><td class="n" data-label="Tax">{{ r.tax|floatformat:"2g" }}</td><td class="n" data-label="Other ded.">{{ r.other_deduction|floatformat:"2g" }}</td><td class="n" data-label="Net"><b>{{ r.net|floatformat:"2g" }}</b></td><td data-label="Status"><span class="badge {% if r.status == 'Final' %}b-ok{% else %}b-warn{% endif %}">{{ r.status }}</span></td>
+<td class="act">{% if r.status == "Draft" %}<form method="post" action="{% url 'payroll_adjust' r.id %}?month={{ month }}" class="inline-form">{% csrf_token %}<input name="allowance" type="number" step="0.01" min="0" placeholder="+ allow." aria-label="Allowance" value="{{ r.allowance }}" style="max-width:110px"><input name="deduction" type="number" step="0.01" min="0" placeholder="- ded." aria-label="Deduction" value="{{ r.other_deduction }}" style="max-width:110px"><button class="btn sm ghost">Adjust</button></form>{% endif %}</td></tr>
+{% empty %}<tr><td colspan="11" class="empty">No payroll for {{ month }} yet.</td></tr>{% endfor %}</tbody></table></div>
 {% endblock %}

@@ -1,0 +1,7 @@
+<div class="scroll"><table class="t stack"><thead><tr><th>Ref</th><th>Request</th><th>From</th><th>Now with</th><th>Due</th><th>Status</th></tr></thead><tbody>
+{% for r in list %}<tr><td data-label="Ref"><a href="{% url 'request_detail' r.id %}">{{ r.ref }}</a></td><td data-label="Request">{{ r.title|truncatechars:48 }}<small>{{ r.type }}</small></td>
+<td data-label="From">{{ r.origin.unit_name }}</td>
+<td data-label="Now with">{% if r.status == "In progress" %}{% for s in r.route %}{% if forloop.counter0 == r.current %}{{ s.unit_name }}{% endif %}{% endfor %}{% else %}-{% endif %}</td>
+<td data-label="Due">{{ r.due_date|default:"-" }}{% if r.overdue %} <span class="badge b-bad">Overdue</span>{% endif %}</td>
+<td data-label="Status"><span class="badge {% if r.status == 'Completed' %}b-ok{% elif r.status == 'In progress' %}b-run{% else %}b-bad{% endif %}">{{ r.status }}</span>{% if r.priority == "Urgent" or r.priority == "High" %} <span class="badge b-warn">{{ r.priority }}</span>{% endif %}</td></tr>
+{% empty %}<tr><td colspan="6" class="empty">Nothing here.</td></tr>{% endfor %}</tbody></table></div>

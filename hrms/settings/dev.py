@@ -1,13 +1,5 @@
-# hrms/settings/base.py
-BASE_DIR = Path(__file__).resolve().parent.parent.parent
-load_dotenv(BASE_DIR / ".env")
+"""Local development settings: python manage.py runserver --settings=hrms.settings.dev"""
+import os
 
-SECRET_KEY = os.environ["SECRET_KEY"]   # no fallback in base
-# delete the DEBUG and ALLOWED_HOSTS lines; dev/prod set them
-
-MIDDLEWARE = [
-    "django.middleware.security.SecurityMiddleware",
-    "whitenoise.middleware.WhiteNoiseMiddleware",   # add this
-    # ...rest unchanged
-]
-STATIC_ROOT = BASE_DIR / "staticfiles"
+os.environ.setdefault("DEBUG", "1")
+from .prod import *  # noqa: E402,F401,F403

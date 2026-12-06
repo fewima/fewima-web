@@ -1,9 +1,6 @@
-{% extends "base.html" %}{% block title %}Payslips{% endblock %}
+{% extends "base.html" %}
+{% block title %}My payslips{% endblock %}
 {% block content %}
-<header class="head"><div><h1>My payslips</h1><p>Available once payroll is finalised</p></div></header>
-<div class="card flush table-wrap"><table>
-<thead><tr><th>Month</th><th class="r">Gross</th><th class="r">Net pay</th><th></th></tr></thead>
-<tbody>{% for r in rows %}<tr><td><b>{{ r.month }}</b></td><td class="r">{{ currency }}{{ r.gross|floatformat:"2g" }}</td>
-  <td class="r">{{ currency }}{{ r.net|floatformat:"2g" }}</td><td class="r"><a class="link" href="{% url 'payslip' r.id %}">View</a></td></tr>
-{% empty %}<tr><td colspan="4" class="empty">No payslips yet.</td></tr>{% endfor %}</tbody></table></div>
+<header class="head"><div><h1>My payslips</h1><p>Visible once Finance has finalised the month's payroll.</p></div></header>
+<div class="card">{% for s in rows %}<div class="row"><span class="av"><svg class="i"><use href="#i-wallet"/></svg></span><div><a href="{% url 'payslip' s.id %}"><b>{{ s.month }}</b></a><small>Net {{ s.currency }} {{ s.net|floatformat:"2g" }}</small></div><a class="btn sm ghost" href="{% url 'payslip' s.id %}">View</a></div>{% empty %}<p class="empty">No payslips yet.</p>{% endfor %}</div>
 {% endblock %}

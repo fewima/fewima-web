@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block title %}{{ r.ref }}{% endblock %}
+{% block content %}
+<header class="head"><div><h1>{{ r.title }}</h1><p>{{ r.ref }} · {{ r.type }} · raised by {{ r.created_by_name }} ({{ r.origin.unit_name }}) on {{ r.created_at|slice:":16" }}</p></div>
+<div class="actions"><span class="badge lg {% if r.status == 'Completed' %}b-ok{% elif r.status == 'In progress' %}b-run{% else %}b-bad{% endif %}">{{ r.status }}</span>{% if overdue %}<span class="badge lg b-bad">Overdue</span>{% endif %}</div></header>
+
+<div class="card no-print"><h2>Print or download</h2><div class="actions">
+ <a class="btn" href="{% url 'request_export' r.id 'pdf' %}">PDF</a><a class="btn" href="{% url 'request_export' r.id 'docx' %}">Word (DOCX)</a>
+ <a class="btn" href="{% url 'request_export' r.id 'xlsx' %}">Excel</a><a class="btn" href="{% url 'request_export' r.id 'png' %}">Image (PNG)</a>
+ <a class="btn ghost" href="{% url 'request_print' r.id %}" target="_blank" rel="noopener">Print view</a></div>
+ {% if r.status != "Completed" %}<small class="help">This request is not finalised yet; the document will show its current status.</small>{% endif %}</div>
+
+<div class="card"><h2>Route</h2><div class="flow">{% for s in r.route %}
+ <div class="step {{ s.status }}"><div class="dot">{% if s.status == "done" %}&#10003;{% else %}{{ forloop.counter }}{% endif %}</div>
+  <h3>{{ s.unit_name }}</h3><small>{{ s.kind|capfirst }} · {{ s.dept }}</small>
+  <small>{% if s.status == "active" %}<span class="now">With this unit now</span>{% elif s.status == "done" %}Done {{ s.done_at|slice:":16" }}{% elif s.status == "rejected" %}Rejected{% else %}Waiting{% endif %}</small>
+  {% if s.assignee_name %}<small>Handled by {{ s.assignee_name }}</small>{% endif %}</div>{% endfor %}</div></div>
+
+<div class="grid2" style="margin-bottom:1.1rem"><div class="card"><h2>Details</h2>
+ <dl class="dl"><dt>Priority</dt><dd>{{ r.priority }}</dd><dt>Needed by</dt><dd>{{ r.due_date|default:"-" }}</dd><dt>Completed</dt><dd>{{ r.completed_at|slice:":16"|default:"-" }}</dd></dl>
+ <p class="pre" style="margin-top:1rem">{{ r.description }}</p></div>
+
+<div class="card no-print"><h2>Your action</h2>
+ {% if r.status == "In progress" %}
+  {% if p.claim %}<form method="post" action="{% url 'request_action' r.id 'claim' %}" class="inline">{% csrf_token %}<button class="btn">Take this task</button></form><small class="help">Your unit was notified. Claim it so colleagues know you are treating it.</small>{% endif %}
+  {% if p.act %}<form method="post" action="{% url 'request_action' r.id 'forward' %}">{% csrf_token %}
+   <div class="field"><label for="note">Note / outcome (optional)</label><textarea id="note" name="note" rows="3"></textarea></div>
+   <div class="actions"><button class="btn">{% for s in r.route %}{% if forloop.counter0 == r.current %}{% if s.kind == "finalize" %}Finalise request{% else %}Treated: forward to next unit{% endif %}{% endif %}{% endfor %}</button>
+   {% if p.ret %}<button class="btn ghost" formaction="{% url 'request_action' r.id 'return' %}">Return to previous unit</button>{% endif %}
+   <button class="btn danger" formaction="{% url 'request_action' r.id 'reject' %}">Reject</button></div>
+   <small class="help">Returning or rejecting needs a note.</small></form>{% endif %}
+  {% if p.blocked_final %}<div class="note">Segregation of duties: you already handled an earlier step, so someone else must finalise this request.</div>{% endif %}
+  {% if p.cancel %}<form method="post" action="{% url 'request_action' r.id 'cancel' %}" class="inline" data-confirm="Withdraw this request?">{% csrf_token %}<button class="btn sm danger" style="margin-top:.8rem">Withdraw request</button></form>{% endif %}
+  {% if not p.claim and not p.act and not p.cancel %}<p class="empty">Waiting for the unit that currently holds this request.</p>{% endif %}
+ {% else %}<p class="empty">This request is closed.</p>{% endif %}
+ <hr>
+ <form method="post" action="{% url 'request_action' r.id 'comment' %}">{% csrf_token %}<div class="field"><label for="c">Add a comment</label><textarea id="c" name="note" rows="2"></textarea></div><button class="btn sm ghost">Comment</button></form></div></div>
+
+<div class="card"><h2>Activity</h2><ul class="tl">{% for h in r.history reversed %}<li class="{% if h.action == 'comment' %}c{% endif %}"><b>{{ h.action|capfirst }}</b> · {{ h.by_name }}{% if h.unit_name %} ({{ h.unit_name }}){% endif %} <small>{{ h.at|slice:":16" }}</small>{% if h.detail %}<br>{{ h.detail }}{% endif %}</li>{% endfor %}</ul></div>
+{% endblock %}

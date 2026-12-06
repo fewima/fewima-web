@@ -1,18 +1,13 @@
-{% extends "base.html" %}{% block title %}Payslip {{ s.month }}{% endblock %}
+{% extends "base.html" %}
+{% block title %}Payslip {{ s.month }}{% endblock %}
 {% block content %}
-<style>@media print{.side,.noprint{display:none!important}}</style>
-<header class="head"><div><h1>Payslip</h1><p>{{ s.month }}</p></div><button class="btn ghost noprint" onclick="window.print()">Print / Save as PDF</button></header>
-<div class="card">
-  <h2>Fewima</h2>
-  <p><b>{{ s.name }}</b><br>Work ID: {{ s.work_id|default:"–" }} · {{ s.position }} · {{ s.department }}</p>
-  <table>
-    <tr><td>Basic salary</td><td class="r">{{ currency }}{{ s.basic|floatformat:"2g" }}</td></tr>
-    <tr><td>Unpaid leave ({{ s.unpaid_days }} day{{ s.unpaid_days|pluralize }})</td><td class="r">-{{ currency }}{{ s.unpaid_deduction|floatformat:"2g" }}</td></tr>
-    <tr><td>Travel allowance</td><td class="r">{{ currency }}{{ s.pta|floatformat:"2g" }}</td></tr>
-    <tr><td><b>Gross pay</b></td><td class="r"><b>{{ currency }}{{ s.gross|floatformat:"2g" }}</b></td></tr>
-    <tr><td>Pension</td><td class="r">-{{ currency }}{{ s.pension|floatformat:"2g" }}</td></tr>
-    <tr><td>Tax</td><td class="r">-{{ currency }}{{ s.tax|floatformat:"2g" }}</td></tr>
-    <tr><td><b>Net pay</b></td><td class="r"><b>{{ currency }}{{ s.net|floatformat:"2g" }}</b></td></tr>
-  </table>
-</div>
+<div class="actions no-print" style="margin-bottom:1rem"><button class="btn" data-print><svg class="i"><use href="#i-report"/></svg>Print / save as PDF</button><a class="btn ghost" href="{% url 'payslips' %}">Back</a></div>
+<div class="card formcard"><small>{{ org_name|upper }}</small><h1>Payslip: {{ s.month }}</h1>
+<dl class="dl" style="margin:1rem 0"><dt>Employee</dt><dd>{{ s.name }} ({{ s.work_id }})</dd><dt>Department</dt><dd>{{ s.department }}</dd><dt>Position</dt><dd>{{ s.position }}</dd><dt>Status</dt><dd>{{ s.status }}</dd></dl>
+<table class="t"><tbody><tr><td>Basic salary</td><td class="n">{{ s.currency }} {{ s.basic|floatformat:"2g" }}</td></tr>
+<tr><td>Allowances{% if s.note %} <small>({{ s.note }})</small>{% endif %}</td><td class="n">{{ s.allowance|floatformat:"2g" }}</td></tr>
+<tr><td><b>Gross pay</b></td><td class="n"><b>{{ s.gross|floatformat:"2g" }}</b></td></tr>
+<tr><td>Pension</td><td class="n">- {{ s.pension|floatformat:"2g" }}</td></tr><tr><td>Tax</td><td class="n">- {{ s.tax|floatformat:"2g" }}</td></tr>
+<tr><td>Other deductions</td><td class="n">- {{ s.other_deduction|floatformat:"2g" }}</td></tr></tbody>
+<tfoot><tr><td>Net pay</td><td class="n">{{ s.currency }} {{ s.net|floatformat:"2g" }}</td></tr></tfoot></table></div>
 {% endblock %}

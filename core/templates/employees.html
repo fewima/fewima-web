@@ -1,22 +1,17 @@
-{% extends "base.html" %}{% block title %}Employees{% endblock %}
+{% extends "base.html" %}
+{% block title %}Employees{% endblock %}
 {% block content %}
-<header class="head"><div><h1>Employees</h1><p>{{ rows|length }} found</p></div>
-{% if is_admin %}<a class="btn" href="{% url 'employee_add' %}">Add employee</a>{% endif %}</header>
-<form class="filters" method="get">
-  <input name="q" value="{{ q }}" placeholder="Search by name, email or job title" aria-label="Search">
-  <select name="department" onchange="this.form.submit()" aria-label="Department"><option value="">All departments</option>
-    {% for d in departments %}<option {% if d == dep %}selected{% endif %}>{{ d }}</option>{% endfor %}</select>
-  <button class="btn ghost">Search</button>
-</form>
-<div class="card flush table-wrap"><table>
-<thead><tr><th>Name</th><th>Department</th><th>Hired</th>{% if can_see_pay %}<th class="r">Salary</th>{% endif %}<th>Status</th><th></th></tr></thead>
-<tbody>{% for r in rows %}<tr>
-  <td><div class="row tight"><span class="av">{{ r.first_name|first }}{{ r.last_name|first }}</span><div><b>{{ r.first_name }} {{ r.last_name }}</b><small>{{ r.position }} · {{ r.email }}</small></div></div></td>
-  <td>{{ r.department }}</td><td>{{ r.hire_date }}</td>
-  {% if can_see_pay %}<td class="r">{{ currency }}{{ r.salary|floatformat:"0g" }}</td>{% endif %}
-  <td><span class="badge {{ r.status|slugify }}">{{ r.status }}</span></td>
-  <td class="r">{% if is_admin %}<a class="link" href="{% url 'employee_edit' r.id %}">Edit</a>
-    <form method="post" class="inline" action="{% url 'employee_reset' r.id %}" onsubmit="return confirm('Reset the login for {{ r.first_name|escapejs }} {{ r.last_name|escapejs }}? They will need to register again.')">{% csrf_token %}<button class="link">Reset login</button></form>
-    <form method="post" class="inline" action="{% url 'employee_delete' r.id %}" onsubmit="return confirm('Remove {{ r.first_name|escapejs }} {{ r.last_name|escapejs }}? This also deletes their login.')">{% csrf_token %}<button class="link danger">Delete</button></form>{% endif %}</td>
-</tr>{% empty %}<tr><td colspan="6" class="empty">No employees match your search.</td></tr>{% endfor %}</tbody></table></div>
+<header class="head"><div><h1>{% if is_hr %}Employees{% else %}People{% endif %}</h1><p>{% if is_hr %}HR is in charge of employment. New employees start in their department; the Head of Department places them in a unit.{% else %}Directory of colleagues.{% endif %}</p></div>
+{% if is_hr %}<div class="actions"><a class="btn" href="{% url 'employee_add' %}"><svg class="i"><use href="#i-plus"/></svg>New employee</a></div>{% endif %}</header>
+<form class="card filter" method="get"><input type="search" name="q" value="{{ q }}" placeholder="Search name, email, job title or work ID" aria-label="Search employees">
+ {% if is_hr %}<select name="department" aria-label="Department"><option value="">All departments</option>{% for d in departments %}<option value="{{ d.code }}" {% if d.code == dep %}selected{% endif %}>{{ d.name }}</option>{% endfor %}</select>
+ <select name="status" aria-label="Status"><option value="Active" {% if st == "Active" %}selected{% endif %}>Active</option><option value="Terminated" {% if st == "Terminated" %}selected{% endif %}>Exited</option></select>{% endif %}
+ <button class="btn ghost">Filter</button></form>
+<div class="card scroll"><table class="t stack"><thead><tr><th>Name</th><th>Work ID</th><th>Department</th><th>Unit</th><th>Role</th>{% if is_hr %}<th>Salary</th><th></th>{% endif %}</tr></thead><tbody>
+{% for e in rows %}<tr><td data-label="Name"><b>{{ e.name }}</b><small>{{ e.position }} · {{ e.email }}</small></td><td data-label="Work ID">{{ e.work_id }}</td><td data-label="Department">{{ e.department|default:"-" }}</td><td data-label="Unit">{{ e.unit_name|default:"-" }}{% if not e.unit_name and e.status == "Active" and e.role == "STAFF" %} <span class="badge b-warn">Unplaced</span>{% endif %}</td><td data-label="Role">{% if e.role == "SUPER_ADMIN" %}Super Admin{% elif e.role == "HOD" %}Head of Dept{% elif e.role == "UNIT_HEAD" %}Unit Head{% else %}Staff{% endif %}</td>
+{% if is_hr %}<td data-label="Salary">{% if e.salary %}{{ e.currency }} {{ e.salary|floatformat:"0g" }}{% else %}-{% endif %}</td><td class="act">
+{% if e.status == "Active" %}<a class="btn sm ghost" href="{% url 'employee_edit' e.id %}">Edit</a>
+{% if e.role != "SUPER_ADMIN" %}<form class="inline" method="post" action="{% url 'employee_reset' e.id %}" data-confirm="Issue a new temporary password?">{% csrf_token %}<button class="btn sm ghost">Reset login</button></form>
+<a class="btn sm danger" href="{% url 'employee_offboard' e.id %}">Offboard</a>{% endif %}{% else %}<span class="badge b-bad">{{ e.exit_type|default:"Exited" }}</span>{% endif %}</td>{% endif %}</tr>
+{% empty %}<tr><td colspan="7" class="empty">No employees found.</td></tr>{% endfor %}</tbody></table></div>
 {% endblock %}

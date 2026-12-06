@@ -1,39 +1,64 @@
 {% load static %}<!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>{% block title %}Dashboard{% endblock %} – Fewima HR</title>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0b1f33">
+<title>{% block title %}{{ title|default:"Workspace" }}{% endblock %} – {{ org_name }}</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="{% static 'css/app.css' %}"></head>
 <body>
-<aside class="side">
-  <a class="brand" href="{% url 'dashboard' %}"><img src="{% static 'img/logo.jpg' %}"
-     alt="Fewima"
-     width="55"
-     height="55"
-     style="border-radius: 50%; border: 3px solid #007bff; object-fit: cover;"></a>
-  <nav>
-    <a href="{% url 'dashboard' %}" class="{% if nav == 'dashboard' %}on{% endif %}">Dashboard</a>
-    <a href="{% url 'employees' %}" class="{% if nav == 'employees' %}on{% endif %}">Employees</a>
-    <a href="{% url 'departments' %}" class="{% if nav == 'departments' %}on{% endif %}">Departments</a>
-    <a href="{% url 'leaves' %}" class="{% if nav == 'leaves' %}on{% endif %}">Leave</a>
-    <a href="{% url 'attendance' %}" class="{% if nav == 'attendance' %}on{% endif %}">Attendance</a>
-    <a href="{% url 'exemptions' %}" class="{% if nav == 'exemptions' %}on{% endif %}">Missed clock</a>
-    <a href="{% url 'pta' %}" class="{% if nav == 'pta' %}on{% endif %}">Travel allowance</a>
-    <a href="{% url 'payslips' %}" class="{% if nav == 'payslips' %}on{% endif %}">Payslips</a>
-    {% if can_payroll %}<a href="{% url 'payroll' %}" class="{% if nav == 'payroll' %}on{% endif %}">Payroll</a>{% endif %}
-    {% if is_admin %}<a href="{% url 'recruitment' %}" class="{% if nav == 'recruitment' %}on{% endif %}">Recruitment</a>{% endif %}
-    {% if is_admin %}
-  <a href="{% url 'hr_approvals' %}" {% if nav == 'hr_approvals' %}class="active"{% endif %}>HR approvals</a>
-{% endif %}
-
+{% include "_icons.html" %}
+<a class="skip" href="#main">Skip to content</a>
+<div class="app">
+<aside class="side" id="sidebar" aria-label="Sidebar">
+  <a class="brand" href="{% url 'dashboard' %}"><img src="{% static 'img/logo.jpg' %}" alt=""><span>{{ org_name }}<small>Organisation management</small></span></a>
+  <nav aria-label="Main">
+    <a href="{% url 'dashboard' %}" class="{% if nav == 'dashboard' %}on{% endif %}"><svg class="i"><use href="#i-dash"/></svg>Dashboard</a>
+    <div class="nav-h">Work</div>
+    <a href="{% url 'requests' %}" class="{% if nav == 'requests' %}on{% endif %}"><svg class="i"><use href="#i-req"/></svg>Work requests</a>
+    <a href="{% url 'request_new' %}"><svg class="i"><use href="#i-plus"/></svg>New request</a>
+    <div class="nav-h">Organisation</div>
+    <a href="{% url 'org' %}" class="{% if nav == 'org' %}on{% endif %}"><svg class="i"><use href="#i-org"/></svg>Organisation chart</a>
+    <a href="{% url 'departments' %}" class="{% if nav == 'departments' %}on{% endif %}"><svg class="i"><use href="#i-dept"/></svg>Departments &amp; units</a>
+    <a href="{% url 'employees' %}" class="{% if nav == 'employees' %}on{% endif %}"><svg class="i"><use href="#i-people"/></svg>{% if is_hr %}Employees (HR){% else %}People{% endif %}</a>
+    <div class="nav-h">People &amp; pay</div>
+    <a href="{% url 'attendance' %}" class="{% if nav == 'attendance' %}on{% endif %}"><svg class="i"><use href="#i-clock"/></svg>Attendance</a>
+    <a href="{% url 'payslips' %}" class="{% if nav == 'payslips' %}on{% endif %}"><svg class="i"><use href="#i-wallet"/></svg>My payslips</a>
+    {% if can_recruit %}<a href="{% url 'recruitment' %}" class="{% if nav == 'recruitment' %}on{% endif %}"><svg class="i"><use href="#i-userplus"/></svg>Recruitment</a>{% endif %}
+    {% if can_payroll %}<a href="{% url 'payroll' %}" class="{% if nav == 'payroll' %}on{% endif %}"><svg class="i"><use href="#i-coins"/></svg>Payroll</a>{% endif %}
+    {% if can_stats %}<div class="nav-h">Performance</div>
+    <a href="{% url 'stats' %}" class="{% if nav == 'stats' %}on{% endif %}"><svg class="i"><use href="#i-chart"/></svg>Statistics</a>
+    <a href="{% url 'reports' %}" class="{% if nav == 'reports' %}on{% endif %}"><svg class="i"><use href="#i-report"/></svg>Reports</a>{% endif %}
+    <div class="nav-h">Governance</div>
+    <a href="{% url 'standards' %}" class="{% if nav == 'standards' %}on{% endif %}"><svg class="i"><use href="#i-shield"/></svg>Standards</a>
+    {% if is_sa %}<a href="{% url 'settings' %}" class="{% if nav == 'settings' %}on{% endif %}"><svg class="i"><use href="#i-cog"/></svg>Settings</a>
+    <a href="{% url 'audit' %}" class="{% if nav == 'audit' %}on{% endif %}"><svg class="i"><use href="#i-audit"/></svg>Audit trail</a>{% endif %}
   </nav>
-  <div class="me">
-    <b>{{ request.session.name }}</b><small>{{ request.session.role|title }}</small>
-    <a href="{% url 'password' %}">Change password</a><a href="{% url 'logout' %}">Sign out</a>
-  </div>
+  <div class="me"><span class="av">{{ me.name|slice:":1" }}</span><div class="who"><b>{{ me.name }}</b><small>{{ role_label }}</small></div>
+    <a class="iconbtn" href="{% url 'logout' %}" title="Sign out" aria-label="Sign out"><svg class="i"><use href="#i-logout"/></svg></a></div>
 </aside>
-<main>
-  {% for m in messages %}<div class="flash {{ m.tags }}" role="status">{{ m }}</div>{% endfor %}
-  {% block content %}{% endblock %}
-</main>
+<div class="scrim" aria-hidden="true"></div>
+<div class="main">
+  <header class="top">
+    <button class="iconbtn burger" type="button" data-drawer aria-controls="sidebar" aria-expanded="false" aria-label="Open menu"><svg class="i"><use href="#i-menu"/></svg></button>
+    <span class="crumb"><b>{{ org_name }}</b>{% if me.dept %} / {{ me.dept }}{% endif %}{% if me.unit %} / {{ me.unit }}{% endif %}</span><span class="sp"></span>
+    <a class="iconbtn" href="{% url 'notifications' %}" aria-label="Notifications{% if unread %} ({{ unread }} unread){% endif %}"><svg class="i"><use href="#i-bell"/></svg>{% if unread %}<i>{{ unread }}</i>{% endif %}</a>
+    <details class="umenu"><summary aria-label="Account menu"><span class="av">{{ me.name|slice:":1" }}</span><span>{{ me.name }}</span></summary>
+      <div class="menu"><div class="who"><b>{{ me.name }}</b><small>{{ role_label }}{% if me.unit %} · {{ me.unit }}{% elif me.dept %} · {{ me.dept }}{% endif %}</small><br><small>{{ me.email }}</small></div>
+        <a href="{% url 'password' %}"><svg class="i"><use href="#i-key"/></svg>Change password</a>
+        <a href="{% url 'logout' %}"><svg class="i"><use href="#i-logout"/></svg>Sign out</a></div></details>
+  </header>
+  <main class="content" id="main">
+    {% for m in messages %}<div class="flash {{ m.tags }}" role="status"><span>{{ m }}</span><button type="button" data-dismiss aria-label="Dismiss">&times;</button></div>{% endfor %}
+    {% block content %}{% endblock %}
+  </main>
+</div></div>
+<nav class="bnav" aria-label="Quick navigation">
+  <a href="{% url 'dashboard' %}" class="{% if nav == 'dashboard' %}on{% endif %}"><svg class="i lg"><use href="#i-dash"/></svg>Home</a>
+  <a href="{% url 'requests' %}" class="{% if nav == 'requests' %}on{% endif %}"><svg class="i lg"><use href="#i-req"/></svg>Requests</a>
+  <a href="{% url 'request_new' %}" class="plus" aria-label="New request"><span class="fab"><svg class="i lg"><use href="#i-plus"/></svg></span></a>
+  <a href="{% url 'org' %}" class="{% if nav == 'org' %}on{% endif %}"><svg class="i lg"><use href="#i-org"/></svg>Org</a>
+  <button type="button" data-drawer aria-controls="sidebar" aria-expanded="false"><svg class="i lg"><use href="#i-menu"/></svg>Menu</button>
+</nav>
+<script src="{% static 'js/app.js' %}" defer></script>
 </body></html>

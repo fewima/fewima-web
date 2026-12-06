@@ -1,0 +1,8 @@
+{% extends "base.html" %}
+{% block title %}Reports{% endblock %}
+{% block content %}
+<header class="head"><div><h1>Reports</h1><p>Unit heads report to their Head of Department; Heads of Department report to the Super Administrator.</p></div>{% if can_submit %}<div class="actions"><a class="btn" href="{% url 'report_new' %}"><svg class="i"><use href="#i-plus"/></svg>Submit report</a></div>{% endif %}</header>
+<div class="card scroll"><table class="t stack"><thead><tr><th>Period</th><th>From</th><th>Level</th><th>Submitted by</th><th class="n">Completed</th><th class="n">Pending</th><th>Status</th></tr></thead><tbody>
+{% for r in rows %}<tr><td data-label="Period"><a href="{% url 'report_detail' r.id %}">{{ r.period }}</a></td><td data-label="From">{{ r.scope_name }}</td><td data-label="Level">{{ r.level|capfirst }}</td><td data-label="Submitted by">{{ r.submitted_by_name }}</td><td class="n" data-label="Completed">{{ r.stats.completed }}</td><td class="n" data-label="Pending">{{ r.stats.pending }}</td><td data-label="Status"><span class="badge {% if r.status == 'Acknowledged' %}b-ok{% else %}b-run{% endif %}">{{ r.status }}</span></td></tr>
+{% empty %}<tr><td colspan="7" class="empty">No reports yet.</td></tr>{% endfor %}</tbody></table></div>
+{% endblock %}

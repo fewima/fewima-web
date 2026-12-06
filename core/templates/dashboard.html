@@ -1,35 +1,54 @@
 {% extends "base.html" %}
+{% block title %}Dashboard{% endblock %}
 {% block content %}
-<header class="head"><div><h1>Good to see you, {{ request.session.name|truncatewords:1 }}</h1>
-<p>{% now "l, j F Y" %}</p></div></header>
+<header class="head"><div><h1>Good to see you, {{ me.name|truncatewords:1|cut:"…"|cut:" " }}</h1><p>{{ role_label }}{% if me.unit %} of {{ me.unit }}{% elif me.dept %} · {{ me.dept }}{% endif %} · {% now "l, j F Y" %}</p></div>
+<div class="actions"><a class="btn" href="{% url 'request_new' %}"><svg class="i"><use href="#i-plus"/></svg>New request</a></div></header>
 
+{% if is_sa %}
+{% if empty_org %}<div class="card"><h2>Start building your organisation</h2><p>Load the FEWIMA standard structure (7 departments, 37 units, 117 sub-units) or create your own departments.</p>
+<div class="actions"><form method="post" action="{% url 'load_standard' %}" class="inline">{% csrf_token %}<button class="btn">Load FEWIMA standard structure</button></form> <a class="btn ghost" href="{% url 'department_add' %}">Create a department</a></div></div>{% endif %}
 <section class="stats">
-  <a class="stat" href="{% url 'employees' %}"><b>{{ headcount }}</b><span>active employees</span></a>
-  <a class="stat" href="{% url 'attendance' %}"><b>{{ present }}</b><span>clocked in today</span></a>
-  <a class="stat {% if pending %}alert{% endif %}" href="{% url 'leaves' %}?status=Pending"><b>{{ pending }}</b><span>leave requests waiting</span></a>
-  {% if request.session.role == "admin" %}<div class="stat"><b>{{ currency }}{{ payroll|floatformat:"0g" }}</b><span>monthly payroll</span></div>
-  {% else %}<a class="stat" href="{% url 'leaves' %}"><b>{{ my_pending }}</b><span>of your requests pending</span></a>{% endif %}
+  <a class="stat" href="{% url 'departments' %}"><b>{{ n_depts }}</b><span>departments</span></a>
+  <a class="stat" href="{% url 'departments' %}"><b>{{ n_units }}</b><span>units</span></a>
+  <a class="stat" href="{% url 'employees' %}"><b>{{ n_staff }}</b><span>active employees</span></a>
+  <a class="stat" href="{% url 'requests' %}?view=all"><b>{{ n_open }}</b><span>open requests</span></a>
+  <div class="stat"><b>{{ n_done }}</b><span>completed this month</span></div>
+  <div class="stat {% if n_overdue %}bad{% endif %}"><b>{{ n_overdue }}</b><span>overdue</span></div>
 </section>
+{% if no_head and n_depts %}<div class="note">{{ no_head }} department{{ no_head|pluralize }} without a Head of Department. Open the department and appoint one once HR has added staff.</div>{% endif %}
+<div class="card scroll"><h2>Departments <a class="btn sm ghost" href="{% url 'stats_org' %}">Full statistics</a></h2><table class="t stack"><thead><tr><th>Department</th><th>Head</th><th class="n">Units</th><th class="n">Staff</th><th class="n">Open requests</th></tr></thead><tbody>
+{% for d in depts %}<tr><td data-label="Department"><a href="{% url 'department_detail' d.code %}">{{ d.name }}</a></td><td data-label="Head">{{ d.head_name|default:"-" }}</td><td class="n" data-label="Units">{{ d.units }}</td><td class="n" data-label="Staff">{{ d.staff }}</td><td class="n" data-label="Open requests">{{ d.open }}</td></tr>
+{% empty %}<tr><td colspan="5" class="empty">No departments yet.</td></tr>{% endfor %}</tbody></table></div>
+{% endif %}
 
-<section class="grid2">
-  <div class="card"><h2>Who works where</h2>
-    {% for r in roster %}<div class="bar"><span>{{ r.name }}</span><i style="width:{{ r.pct }}%"></i><em>{{ r.n }}</em></div>
-    {% empty %}<p class="empty">No active employees yet. <a href="{% url 'employee_add' %}">Add the first one.</a></p>{% endfor %}
-  </div>
-  <div class="card"><h2>Newest hires</h2>
-    {% for e in recent %}<div class="row"><span class="av">{{ e.first_name|first }}{{ e.last_name|first }}</span>
-      <div><b>{{ e.first_name }} {{ e.last_name }}</b><small>{{ e.position }}, {{ e.department }}</small></div><time>{{ e.hire_date }}</time></div>
-    {% empty %}<p class="empty">Nobody has been hired yet.</p>{% endfor %}
-  </div>
-</section>
+{% if is_hod %}
+<section class="stats"><a class="stat" href="{% url 'requests' %}"><b>{{ queue_n }}</b><span>open in my department</span></a>
+  <div class="stat"><b>{{ units|length }}</b><span>units</span></div>
+  <div class="stat {% if unplaced %}alert{% endif %}"><b>{{ unplaced|length }}</b><span>employees awaiting a unit</span></div></section>
+<div class="grid2" style="margin-bottom:1.1rem">
+ <div class="card"><h2>My units <a class="btn sm" href="{% url 'unit_add' %}?dept={{ me.dept_code }}">+ Unit</a></h2>
+  {% for u in units %}<div class="row"><div><a href="{% url 'unit_detail' u.id %}"><b>{{ u.name }}</b></a><small>{{ u.members }} member{{ u.members|pluralize }} · head: {{ u.head_name|default:"not appointed" }}</small></div><span class="badge {% if u.open %}b-run{% endif %}">{{ u.open }} open</span></div>
+  {% empty %}<p class="empty">Create your first unit.</p>{% endfor %}</div>
+ <div class="card"><h2>New employees to place</h2>
+  {% for e in unplaced %}<div class="row"><span class="av">{{ e.first_name|first }}{{ e.last_name|first }}</span><div><b>{{ e.name }}</b><small>{{ e.position }}</small></div></div>
+  {% empty %}<p class="empty">Everyone in your department is placed in a unit.</p>{% endfor %}
+  {% if unplaced %}<small>Open a unit and use "Add member" to place them.</small>{% endif %}</div></div>
+{% endif %}
 
-{% if request.session.role == "admin" %}
-<div class="card"><h2>Waiting for your decision</h2>
-  {% for l in waiting %}<div class="row"><div><b>{{ l.name }}</b><small>{{ l.leave_type }} · {{ l.start_date }} to {{ l.end_date }} ({{ l.days }} day{{ l.days|pluralize }})</small></div>
-    <form method="post" class="inline" action="{% url 'leave_action' l.id 'approve' %}">{% csrf_token %}<input type="hidden" name="next" value="/dashboard/">
-      <button class="btn sm">Approve</button></form>
-    <form method="post" class="inline" action="{% url 'leave_action' l.id 'reject' %}">{% csrf_token %}<input type="hidden" name="next" value="/dashboard/">
-      <button class="btn sm ghost">Reject</button></form></div>
-  {% empty %}<p class="empty">You're all caught up.</p>{% endfor %}
-</div>{% endif %}
+{% if unit %}<section class="stats"><a class="stat" href="{% url 'unit_detail' unit.id %}"><b>{{ unit_members }}</b><span>colleagues in {{ unit.name|truncatechars:24 }}</span></a>
+  <a class="stat {% if queue_n %}alert{% endif %}" href="{% url 'requests' %}"><b>{{ queue_n }}</b><span>tasks awaiting my unit</span></a>
+  <a class="stat" href="{% url 'requests' %}?view=mine"><b>{{ my_open }}</b><span>my open requests</span></a></section>{% endif %}
+{% if not unit and not is_sa and not is_hod %}<div class="note">You have not been placed in a unit yet. Your Head of Department will add you to one.</div>{% endif %}
+
+{% if is_hr %}<div class="card"><h2>HR desk <a class="btn sm" href="{% url 'employee_add' %}">+ New employee</a></h2>
+  <p class="mute">{{ unplaced_total }} active employee{{ unplaced_total|pluralize }} not yet placed in a unit.</p>
+  {% for e in recent_hires %}<div class="row"><span class="av">{{ e.first_name|first }}{{ e.last_name|first }}</span><div><b>{{ e.name }}</b><small>{{ e.position }} · {{ e.work_id }}</small></div><small>{{ e.hire_date }}</small></div>{% endfor %}</div>{% endif %}
+
+{% if interviews %}<div class="card"><h2>Interviews awaiting your decision</h2>{% for c in interviews %}<div class="row"><div><a href="{% url 'candidate_detail' c.id %}"><b>{{ c.first_name }} {{ c.last_name }}</b></a><small>{{ c.position }} · interview {{ c.interview.date }}</small></div><a class="btn sm" href="{% url 'interview_decide' c.id %}">Give decision</a></div>{% endfor %}</div>{% endif %}
+<div class="grid2">
+ <div class="card"><h2>Awaiting action <a class="btn sm ghost" href="{% url 'requests' %}">Open inbox</a></h2>
+  {% include "_reqtable.html" with list=queue %}</div>
+ <div class="card"><h2>Raised by me <a class="btn sm ghost" href="{% url 'requests' %}?view=mine">All</a></h2>
+  {% include "_reqtable.html" with list=mine %}</div>
+</div>
 {% endblock %}

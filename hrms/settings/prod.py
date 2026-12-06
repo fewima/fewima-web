@@ -80,7 +80,8 @@ CONTENT_SECURITY_POLICY = {
     "DIRECTIVES": {
         "default-src": ["'self'"],
         "img-src": ["'self'", "data:"],
-        "style-src": ["'self'", "'unsafe-inline'"],   # remove 'unsafe-inline' once templates have no inline styles
+        "style-src": ["'self'", "'unsafe-inline'", "https://fonts.googleapis.com"],   # inline style attributes + Google Fonts CSS
+        "font-src": ["'self'", "https://fonts.gstatic.com"],
         "script-src": ["'self'"],
         "frame-ancestors": ["'none'"],
         "base-uri": ["'self'"],
@@ -89,17 +90,17 @@ CONTENT_SECURITY_POLICY = {
 }
 
 
-REGISTRATION_INVITE_CODE = os.environ.get("REGISTRATION_INVITE_CODE", "")
-
 CSRF_FAILURE_VIEW = "core.views.csrf_failed"
 
 EMAIL_BACKEND = "django.core.mail.backends.smtp.EmailBackend"
 EMAIL_HOST = "smtp.gmail.com"
 EMAIL_PORT = 587
 EMAIL_USE_TLS = True
-EMAIL_HOST_USER = "fewimaconsulting@gmail.com"
-EMAIL_HOST_PASSWORD = "nwtf lwpz byeq tyum"   # a Google App Password, not your normal password
-DEFAULT_FROM_EMAIL = EMAIL_HOST_USER
+EMAIL_HOST_USER = os.environ.get("EMAIL_HOST_USER", "")
+EMAIL_HOST_PASSWORD = os.environ.get("EMAIL_HOST_PASSWORD", "")   # a Google App Password; keep it in .env, never in code
+DEFAULT_FROM_EMAIL = os.environ.get("DEFAULT_FROM_EMAIL", EMAIL_HOST_USER)
+if not EMAIL_HOST_USER:                                           # no mail credentials: print e-mails to the console
+    EMAIL_BACKEND = "django.core.mail.backends.console.EmailBackend"
 
 
 STORAGES = {

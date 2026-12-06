@@ -7,12 +7,12 @@ from django.core.mail import EmailMultiAlternatives
 from django.urls import NoReverseMatch, reverse
 from django.utils.html import escape
 
-log = logging.getLogger("hrms.mail")
+log = logging.getLogger("fewima.mail")
 
 
 # ---------- plumbing ----------
 def _company():
-    return getattr(settings, "COMPANY_NAME", "HRMS")
+    return getattr(settings, "COMPANY_NAME", "Fewima")
 
 
 def _url(name, fallback):
@@ -84,43 +84,37 @@ def _send(to, subject, heading, name, paragraphs, rows=(), button=None,
 
 
 # ---------- messages ----------
-def account_created(email, name, role):
-    """To the person whose login account was just created."""
-    _send(email, f"Your {_company()} account is ready", "Your account has been created", name,
-          ["Your account has been created successfully and you can now sign in with this e-mail address.",
-           "If you did not create this account, please contact your HR administrator immediately."],
-          rows=[("Account e-mail", email), ("Role", role.title())],
-          button=("Sign in", _url("https://fewima.com/login", "/login/")))
+def _addr(person):
+    """Personal email when HR recorded one (the work mailbox may not exist yet), otherwise the work email."""
+    return person.get("personal_email") or person.get("email")
 
 
-def employee_welcome(emp, manager=None):
-    """To a newly added employee: tells them to register using this e-mail address."""
-    rows = [("Department", emp.get("department")), ("Position", emp.get("position")),
-            ("Start date", emp.get("hire_date")),
-            ("Your manager", _full_name(manager) if manager else "")]
-    _send(emp.get("email"), f"Welcome to {_company()}", f"Welcome to {_company()}", _full_name(emp),
-          ["Your employee record has been created by HR. To access the HR portal, create your account "
-           "using this e-mail address and choose your own password.",
+def employee_credentials(emp, work_id, login_email, temp):
+    """To a new employee: work ID, login e-mail and the one-time login code (must be changed at first sign-in)."""
+    _send(_addr(emp), f"Your {_company()} account details", f"Welcome to {_company()}", _full_name(emp),
+          ["HR has created your employee record. Use the details below to sign in. "
+           "You must replace the temporary password the first time you sign in.",
            "For your security, nobody at the company will ever ask you for your password."],
-          rows=rows, button=("Create your account", _url("https://fewima.com/register", "/register/")))
+          rows=[("Work ID", work_id), ("Login e-mail", login_email), ("Temporary password", temp),
+                ("Department", emp.get("department")), ("Position", emp.get("position")),
+                ("Start date", emp.get("contract_start") or emp.get("hire_date"))],
+          button=("Sign in", _url("login", "/login/")))
 
 
 def manager_new_member(manager, emp, department):
-    """To a department manager when an employee joins (or moves into) their department."""
-    _send(manager.get("email"), f"New team member in {department}", "A new employee has joined your team",
+    """To a Head of Department when HR adds an employee to their department."""
+    _send(_addr(manager), f"New team member in {department}", "A new employee has joined your department",
           _full_name(manager),
-          [f"{_full_name(emp)} has been added to the {department} department, which you manage. "
-           "You can now view their attendance and review their leave requests."],
-          rows=[("Employee", _full_name(emp)), ("Position", emp.get("position")),
-                ("Start date", emp.get("hire_date")), ("E-mail", emp.get("email"))],
+          [f"{_full_name(emp)} has been added to {department} by HR. Please place them into one of your units."],
+          rows=[("Employee", _full_name(emp)), ("Position", emp.get("position")), ("Start date", emp.get("contract_start"))],
           button=("Open the portal", _url("dashboard", "/dashboard/")))
 
 
-def manager_assigned(manager, department, team_size):
-    """To an employee when an administrator makes them manager of a department."""
-    _send(manager.get("email"), f"You are now the manager of {department}",
-          "You have been assigned as a department manager", _full_name(manager),
-          [f"An administrator has assigned you as the manager of the {department} department.",
-           "You can now view the department's employees and attendance, and approve or reject their leave requests."],
+def head_assigned(person, department, team_size):
+    """To an employee when the Super Administrator appoints them Head of Department."""
+    _send(_addr(person), f"You are now Head of {department}", "You have been appointed Head of Department",
+          _full_name(person),
+          [f"The Super Administrator has appointed you Head of {department}.",
+           "You can now create units, place employees into them, appoint unit heads and report to the Super Administrator."],
           rows=[("Department", department), ("Active team members", str(team_size))],
           button=("Open the portal", _url("dashboard", "/dashboard/")))

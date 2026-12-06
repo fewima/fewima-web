@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block title %}Settings{% endblock %}
+{% block content %}
+<header class="head"><div><h1>Organisation settings</h1><p>Rules set by the Super Administrator. Changes apply immediately.</p></div></header>
+<form method="post" class="card formcard" novalidate>{% csrf_token %}
+ <h2 class="sec-title">Employment (HR)</h2>
+ <div class="field"><label for="hr_scope">Who in the HR department may hire, edit and offboard employees</label>
+  <select id="hr_scope" name="hr_scope">{% for k, label in scopes %}<option value="{{ k }}" {% if cfg.hr_scope == k %}selected{% endif %}>{{ label }}</option>{% endfor %}</select>
+  <small class="help">The Super Administrator can always manage employment, which is how the first HR person is hired.</small></div>
+ <h2 class="sec-title">Segregation of duties</h2>
+ <div class="field"><label class="check"><input type="checkbox" name="sod_creator" {% if cfg.sod_creator %}checked{% endif %}> The person who raised a request cannot treat, return, reject or finalise it</label></div>
+ <div class="field"><label class="check"><input type="checkbox" name="sod_earlier" {% if cfg.sod_earlier %}checked{% endif %}> Someone who handled an earlier step cannot finalise the same request</label>
+  <small class="help">Turn these off only for very small teams where one person must do several steps.</small></div>
+ <h2 class="sec-title">Attendance and payroll</h2>
+ <div class="cols2"><div class="field"><label for="late_grace">Late grace period (minutes after shift start)</label><input id="late_grace" name="late_grace" type="number" inputmode="numeric" min="0" max="180" value="{{ cfg.late_grace }}"></div>
+ <div class="field"><label for="pension_pct">Employee pension (% of basic)</label><input id="pension_pct" name="pension_pct" type="number" inputmode="decimal" step="0.1" min="0" max="30" value="{{ cfg.pension_pct }}"></div>
+ <div class="field"><label for="tax_pct">Tax rate (% of gross)</label><input id="tax_pct" name="tax_pct" type="number" inputmode="decimal" step="0.1" min="0" max="50" value="{{ cfg.tax_pct }}"><small class="help">Flat rate. Replace with your PAYE bands if required.</small></div></div>
+ <h2 class="sec-title">Request types and default routes</h2>
+ <div class="field"><label for="request_types">One per line: <code>Name: UNIT-CODE, UNIT-CODE, ...</code></label>
+  <textarea id="request_types" name="request_types" rows="11" class="mono">{{ types_text }}</textarea>
+  <small class="help">The last unit finalises the request. Use 2 to 5 unit codes (see the Departments pages), or leave the codes empty to choose the route on each request. Leave and PTA are request types here, so rename or re-route them as you wish.</small></div>
+ <div class="actions"><button class="btn">Save settings</button></div>
+</form>
+<form method="post" class="inline" data-confirm="Reset all settings to the defaults?">{% csrf_token %}<input type="hidden" name="reset" value="1"><button class="btn danger">Reset to defaults</button></form>
+{% endblock %}

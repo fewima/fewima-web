@@ -1,0 +1,8 @@
+{% extends "base.html" %}
+{% block title %}Notifications{% endblock %}
+{% block content %}
+<header class="head"><div><h1>Notifications</h1><p>Tasks and updates sent to you or your unit.</p></div>
+<form method="post">{% csrf_token %}<button class="btn ghost">Mark all as read</button></form></header>
+<div class="card">{% for n in rows %}<div class="row"><span class="av"><svg class="i"><use href="#i-bell"/></svg></span><div><a href="{% url 'notification_go' n.id %}">{% if not n.read %}<span class="badge b-run">New</span> {% endif %}{{ n.title }}</a><small>{{ n.body }}</small></div><small>{{ n.created|slice:":16" }}</small></div>
+{% empty %}<p class="empty">Nothing yet.</p>{% endfor %}</div>
+{% endblock %}

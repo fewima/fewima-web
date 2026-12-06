@@ -1,0 +1,8 @@
+{% extends "base.html" %}
+{% block title %}Audit trail{% endblock %}
+{% block content %}
+<header class="head"><div><h1>Audit trail</h1><p>Last 300 recorded actions. Entries cannot be edited.</p></div></header>
+<div class="card scroll"><table class="t stack"><thead><tr><th>Time</th><th>User</th><th>Role</th><th>Action</th><th>Target</th><th>IP</th></tr></thead><tbody>
+{% for a in rows %}<tr><td data-label="Time">{{ a.time|slice:":19" }}</td><td data-label="User">{{ a.actor }}</td><td data-label="Role">{{ a.role }}</td><td data-label="Action"><code>{{ a.action }}</code></td><td data-label="Target">{{ a.target }}</td><td data-label="IP">{{ a.ip }}</td></tr>
+{% empty %}<tr><td colspan="6" class="empty">No entries yet.</td></tr>{% endfor %}</tbody></table></div>
+{% endblock %}

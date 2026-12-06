@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block title %}Organisation chart{% endblock %}
+{% block content %}
+<header class="head"><div><h1>Organisation chart</h1><p>Super Administrator, departments, units and sub-units.</p></div></header>
+<div class="card chart">
+  <div class="root"><b>{{ org_name }}</b><small>Super Administrator: {{ sa_name|default:"-" }}</small></div><div class="stem"></div>
+  <div class="deps">{% for d in tree %}
+    <div class="dep"><div class="dep-h"><a href="{% url 'department_detail' d.code %}"><b>{{ d.name }}</b></a><small>Head: {{ d.head|default:"not appointed" }}</small><small>{{ d.units|length }} unit{{ d.units|length|pluralize }} · {{ d.n }} staff</small></div>
+      {% for u in d.units %}<div class="u"><a href="{% url 'unit_detail' u.id %}"><b>{{ u.name }}</b></a><small>{{ u.head|default:"No head yet" }} · {{ u.n }} staff</small>
+        {% if u.sub_units %}<details><summary>{{ u.sub_units|length }} sub-unit{{ u.sub_units|length|pluralize }}</summary><ul>{% for s in u.sub_units %}<li>{{ s }}</li>{% endfor %}</ul></details>{% endif %}</div>{% endfor %}</div>
+  {% empty %}<p class="empty">No departments yet.</p>{% endfor %}</div>
+</div>
+{% endblock %}

@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block title %}{{ title }}{% endblock %}
+{% block content %}
+<header class="head"><div><h1>{{ title }}</h1><p>{{ sub }}</p></div>
+<form method="get" class="inline-form"><input type="month" name="month" value="{{ month }}" aria-label="Month" style="max-width:190px"><button class="btn ghost">Show</button>
+<a class="btn" href="?month={{ month }}&amp;export=xlsx">Export Excel</a>{% if back_link %}<a class="btn ghost" href="{{ back_link }}">Up one level</a>{% endif %}</form></header>
+<section class="stats">
+ <div class="stat"><b>{{ tot.originated }}</b><span>requests raised</span></div><div class="stat"><b>{{ tot.received }}</b><span>tasks received</span></div>
+ <div class="stat"><b>{{ tot.completed }}</b><span>tasks completed</span></div><div class="stat {% if tot.pending %}alert{% endif %}"><b>{{ tot.pending }}</b><span>pending now</span></div>
+ <div class="stat {% if tot.overdue %}bad{% endif %}"><b>{{ tot.overdue }}</b><span>overdue now</span></div><div class="stat"><b>{{ tot.done_pct }}%</b><span>completion rate</span></div></section>
+{% if by_status %}<div class="card"><h2>Requests created this month by outcome</h2><div class="actions">{% for k, v in by_status.items %}<span class="badge lg">{{ k }}: {{ v }}</span>{% endfor %}</div></div>{% endif %}
+<div class="card scroll"><h2>{{ first }} breakdown</h2><table class="t stack"><thead><tr><th>{{ first }}</th><th>Head</th><th class="n">Staff</th>{% for h in head %}<th class="n">{{ h }}</th>{% endfor %}<th style="width:120px">Completion</th></tr></thead><tbody>
+{% for r in rows %}<tr><td data-label="{{ first }}">{% if r.link %}<a href="{{ r.link }}">{{ r.name }}</a>{% else %}<b>{{ r.name }}</b>{% endif %}</td><td data-label="Head">{{ r.head|default:"-" }}</td><td class="n" data-label="Staff">{{ r.staff }}</td>
+<td class="n" data-label="{{ head.0 }}">{{ r.m.originated }}</td><td class="n" data-label="{{ head.1 }}">{{ r.m.received }}</td><td class="n" data-label="{{ head.2 }}">{{ r.m.completed }}</td><td class="n" data-label="{{ head.3 }}">{{ r.m.pending }}</td><td class="n" data-label="{{ head.4 }}">{% if r.m.overdue %}<span class="badge b-bad">{{ r.m.overdue }}</span>{% else %}0{% endif %}</td><td class="n" data-label="{{ head.5 }}">{{ r.m.returned }}</td><td class="n" data-label="{{ head.6 }}">{{ r.m.avg_hours|default_if_none:"-" }}</td><td class="n" data-label="{{ head.7 }}">{% if r.m.on_time_pct is None %}-{% else %}{{ r.m.on_time_pct }}%{% endif %}</td>
+<td data-label="Completion"><div class="bar solo"><div class="track"><i style="width:{{ r.m.done_pct }}%"></i></div></div></td></tr>
+{% empty %}<tr><td colspan="12" class="empty">No data.</td></tr>{% endfor %}</tbody></table></div>
+{% if people %}<div class="card"><h2>Individual contribution (tasks forwarded or finalised)</h2>{% for n, c in people %}<div class="row"><div>{{ n }}</div><b>{{ c }}</b></div>{% endfor %}</div>{% endif %}
+{% if unit_reports is not None and level == "Department" %}<div class="card"><h2>Unit reports submitted for {{ month }}</h2>{% for ur in unit_reports %}<div class="row"><div><a href="{% url 'report_detail' ur.id %}">{{ ur.scope_name }}</a><small>by {{ ur.submitted_by_name }}</small></div><span class="badge {% if ur.status == 'Acknowledged' %}b-ok{% endif %}">{{ ur.status }}</span></div>{% empty %}<p class="empty">No unit reports yet for this month.</p>{% endfor %}</div>{% endif %}
+{% endblock %}

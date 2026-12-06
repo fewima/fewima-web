@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}{{ dp.name }}{% endblock %}
+{% block content %}
+<header class="head"><div><h1>{{ dp.name }}</h1><p>{{ dp.description }}</p></div>
+<div class="actions">{% if can_manage %}<a class="btn" href="{% url 'unit_add' %}?dept={{ dp.code }}"><svg class="i"><use href="#i-plus"/></svg>Unit</a>{% endif %}
+{% if can_stats and can_manage %}<a class="btn ghost" href="{% url 'stats_dept' dp.code %}">Statistics</a>{% endif %}
+{% if is_sa %}<a class="btn ghost" href="{% url 'department_edit' dp.id %}">Edit / appoint head</a>
+<form method="post" class="inline" action="{% url 'department_delete' dp.id %}" data-confirm="Delete this department?">{% csrf_token %}<button class="btn danger">Delete</button></form>{% endif %}</div></header>
+<section class="stats"><div class="stat"><b class="sm">{{ dp.head_name|default:"Not appointed" }}</b><span>Head of Department</span></div><div class="stat"><b>{{ units|length }}</b><span>units</span></div><div class="stat"><b>{{ staff_n }}</b><span>active staff</span></div>
+<div class="stat {% if unplaced %}alert{% endif %}"><b>{{ unplaced|length }}</b><span>awaiting a unit</span></div></section>
+<div class="card"><h2>Units</h2>
+{% for u in units %}<div class="row"><div><a href="{% url 'unit_detail' u.id %}"><b>{{ u.name }}</b></a><small>{{ u.description }}</small><small>Head: {{ u.head_name|default:"-" }}</small></div><span class="badge">{{ u.members }} staff</span></div>
+{% empty %}<p class="empty">No units yet.{% if can_manage %} The Head of Department creates them.{% endif %}</p>{% endfor %}</div>
+{% if unplaced %}<div class="card"><h2>Employees awaiting a unit</h2>{% for e in unplaced %}<div class="row"><span class="av">{{ e.first_name|first }}{{ e.last_name|first }}</span><div><b>{{ e.name }}</b><small>{{ e.position }}</small></div></div>{% endfor %}</div>{% endif %}
+{% if standards %}<div class="card scroll"><h2>Department standards</h2><table class="t kv stack"><tbody>{% for a, t in standards %}<tr><td class="noh"><b>{{ a }}</b></td><td class="noh">{{ t }}</td></tr>{% endfor %}</tbody></table></div>{% endif %}
+{% endblock %}

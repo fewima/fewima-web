@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}{{ c.first_name }} {{ c.last_name }}{% endblock %}
+{% block content %}
+<header class="head"><div><h1>{{ c.first_name }} {{ c.last_name }}</h1><p>{{ c.position }} · {{ c.department }}</p></div><span class="badge lg {% if c.stage == 'Hired' %}b-ok{% elif c.stage == 'Rejected' %}b-bad{% else %}b-run{% endif %}">{{ c.stage }}</span></header>
+<div class="grid2" style="margin-bottom:1.1rem"><div class="card"><h2>CV</h2>{% if hr %}<dl class="dl"><dt>Email</dt><dd>{{ c.email }}</dd><dt>Phone</dt><dd>{{ c.phone|default:"-" }}</dd><dt>Expected pay</dt><dd>{{ c.currency }} {{ c.expected_salary|floatformat:"0g" }}</dd></dl>{% endif %}<p class="pre" style="margin-top:1rem">{{ c.qualifications }}</p></div>
+<div class="card"><h2>Interview</h2>
+{% if c.interview %}<p>Date <b>{{ c.interview.date }}</b> · outcome <span class="badge {% if c.interview.outcome == 'Recommended' %}b-ok{% elif c.interview.outcome == 'Rejected' %}b-bad{% else %}b-warn{% endif %}">{{ c.interview.outcome }}</span></p>
+{% for a in c.interview.approvers %}<div class="row top-a"><div><b>{{ a.name }}</b><small>{% if a.decision %}{{ a.decision }} · score {{ a.score }}/10{% else %}Waiting for decision{% endif %}</small>{% if a.comment %}<p style="margin:.3rem 0 0">{{ a.comment }}</p>{% endif %}</div></div>{% endfor %}
+{% else %}<p class="empty">No interview scheduled yet.</p>{% endif %}
+{% if my_turn %}<a class="btn" href="{% url 'interview_decide' c.id %}">Give my decision</a>{% endif %}
+{% if hr and c.stage != "Hired" and c.stage != "Rejected" %}<div class="actions" style="margin-top:1rem"><a class="btn ghost" href="{% url 'interview_create' c.id %}">{% if c.interview %}Reschedule interview{% else %}Schedule interview{% endif %}</a>
+{% if ok_hire %}<form method="post" class="inline" action="{% url 'candidate_decide' c.id 'hire' %}">{% csrf_token %}<button class="btn">Hire and create employee</button></form>{% endif %}
+<form method="post" class="inline" action="{% url 'candidate_decide' c.id 'reject' %}" data-confirm="Reject this candidate?">{% csrf_token %}<button class="btn danger">Reject</button></form></div>
+{% if not ok_hire %}<small class="help">Hiring unlocks when both approvers recommend.</small>{% endif %}{% endif %}</div></div>
+<a class="btn ghost" href="{% url 'recruitment' %}">&larr; Back</a>
+{% endblock %}

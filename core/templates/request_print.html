@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block title %}{{ r.ref }}{% endblock %}
+{% block content %}
+<div class="actions no-print" style="margin-bottom:1rem"><button class="btn" data-print>Print / save as PDF</button><a class="btn ghost" href="{% url 'request_detail' r.id %}">Back</a></div>
+<div class="card"><small>{{ org_name|upper }}</small><h1>{{ r.type }}: {{ r.title }}</h1>
+<dl class="dl" style="margin:1rem 0"><dt>Reference</dt><dd>{{ r.ref }}</dd><dt>Status</dt><dd>{{ r.status }}</dd><dt>Priority</dt><dd>{{ r.priority }}</dd><dt>Raised by</dt><dd>{{ r.created_by_name }}, {{ r.origin.unit_name }}</dd><dt>Raised on</dt><dd>{{ r.created_at|slice:":16" }}</dd><dt>Completed</dt><dd>{{ r.completed_at|slice:":16"|default:"-" }}</dd></dl>
+<h2>Description</h2><p class="pre">{{ r.description }}</p>
+<h2 style="margin-top:1.2rem">Approval route</h2><div class="scroll"><table class="t stack"><thead><tr><th>#</th><th>Unit</th><th>Role</th><th>Status</th><th>Handled by</th><th>Done</th><th>Note</th></tr></thead><tbody>
+{% for s in r.route %}<tr><td data-label="#">{{ forloop.counter }}</td><td data-label="Unit">{{ s.unit_name }}<small>{{ s.dept }}</small></td><td data-label="Role">{{ s.kind|capfirst }}</td><td data-label="Status">{{ s.status|capfirst }}</td><td data-label="Handled by">{{ s.assignee_name|default:"-" }}</td><td data-label="Done">{{ s.done_at|slice:":16"|default:"-" }}</td><td data-label="Note">{{ s.note }}</td></tr>{% endfor %}</tbody></table></div>
+<h2 style="margin-top:1.2rem">Activity log</h2><div class="scroll"><table class="t stack"><tbody>{% for h in r.history %}<tr><td data-label="When">{{ h.at|slice:":16" }}</td><td data-label="By">{{ h.by_name }}</td><td data-label="Action">{{ h.action|capfirst }}</td><td data-label="Detail">{{ h.detail }}</td></tr>{% endfor %}</tbody></table></div></div>
+{% endblock %}
